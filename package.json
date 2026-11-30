@@ -1,6 +1,6 @@
 {
   "name": "@technika11y/menu-a11y-engine",
-  "version": "0.1.0-alpha",
+  "version": "0.2.0-alpha",
   "description": "Turns menu data into WCAG-compliant, allergen-aware, screen-reader-friendly menus — and lints the data for accessibility and allergen completeness.",
   "type": "module",
   "bin": {

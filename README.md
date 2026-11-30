@@ -20,17 +20,19 @@ node src/index.js lint examples/menu.json
 
 ## Status — read this first
 
-**Pre-alpha (`v0.1.0-alpha`). Honest state of the code:**
+**Pre-alpha (`v0.2.0-alpha`). Honest state of the code:**
 
 | Capability | State |
 |---|---|
 | Lint: menu/section/item names present (real headings) | ✅ works |
 | Lint: allergens **must be declared** (absent field = error; empty array = OK) | ✅ works |
 | Lint: unrecognized allergen token warning (Big-9 typo catch) | ✅ works |
+| Lint: wrong shapes are errors — `allergens: null` or a string is never read as "none"; sections/items must be lists of objects | ✅ works, tested |
 | Lint: structure — duplicate section names, empty sections, negative prices, duplicate items | ✅ works |
 | Render: semantic HTML, valid `aria-labelledby` per section | ✅ works |
 | Render: allergen + dietary info as **text**, never colour/icon-only | ✅ works |
 | **Fails closed** — refuses to render a menu with errors | ✅ works |
+| **SARIF 2.1.0 output** (`lint --sarif`) — findings located by JSON path, for GitHub code scanning | ✅ works, tested |
 | POS adapters (Square, Toast, Clover), i18n, price locale formatting | ⚠️ not built — [roadmap](#roadmap) |
 
 This table is the honesty contract. If a row overstates the code, that's a bug — file it.
@@ -67,7 +69,8 @@ The safety rule in action:
 - [ ] Locale-aware price + i18n allergen names
 - [ ] `axe`-checked HTML output snapshot tests
 - [ ] Pairing with the Allergen Data Validator (OPS-08) for regulated labeling
-- [ ] SARIF output + the shared Technika11y CI gate
+- [x] SARIF output
+- [ ] The shared Technika11y CI gate
 
 ## License
 

@@ -20,9 +20,21 @@ export function lintMenu(menu) {
   }
 
   const sectionNames = new Set();
+  const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+
+  // Shape first. A wrong type can't be linted safely, and some wrong types would silently read as
+  // "fine" (allergens: null looked like an empty list — a claim of NO allergens). Error, fail closed.
+  if (menu.sections !== undefined && !Array.isArray(menu.sections)) {
+    findings.push(f("menu-invalid-shape", "error", "menu.sections", "sections must be a list"));
+    return findings;
+  }
 
   (menu.sections || []).forEach((section, si) => {
     const spath = `section[${si}]`;
+    if (!isObj(section)) {
+      findings.push(f("menu-invalid-shape", "error", spath, "section must be an object"));
+      return;
+    }
 
     if (!section.name) {
       findings.push(f("section-no-name", "error", spath,
@@ -36,6 +48,10 @@ export function lintMenu(menu) {
       sectionNames.add(key);
     }
 
+    if (section.items !== undefined && !Array.isArray(section.items)) {
+      findings.push(f("menu-invalid-shape", "error", `${spath}.items`, "items must be a list"));
+      return;
+    }
     const items = section.items || [];
     if (items.length === 0) {
       findings.push(f("section-empty", "warn", spath,
@@ -46,6 +62,10 @@ export function lintMenu(menu) {
 
     items.forEach((item, ii) => {
       const ipath = `${spath}.item[${ii}]`;
+      if (!isObj(item)) {
+        findings.push(f("menu-invalid-shape", "error", ipath, "item must be an object"));
+        return;
+      }
 
       if (!item.name) {
         findings.push(f("item-no-name", "error", ipath, "item has no name"));
@@ -63,8 +83,12 @@ export function lintMenu(menu) {
       if (!("allergens" in item)) {
         findings.push(f("item-allergens-undeclared", "error", ipath,
           `"${item.name || "?"}" has no allergens field — declare it, even if empty. Unknown != none.`));
+      } else if (!Array.isArray(item.allergens) || !item.allergens.every((a) => typeof a === "string")) {
+        findings.push(f("item-allergens-invalid", "error", ipath,
+          `"${item.name || "?"}" allergens must be a list of names (use [] for none) — ` +
+          `${JSON.stringify(item.allergens)} can't be read safely`));
       } else {
-        (item.allergens || []).forEach((a) => {
+        item.allergens.forEach((a) => {
           if (!BIG9.has(String(a).toLowerCase())) {
             findings.push(f("allergen-unknown-token", "warn", ipath,
               `allergen "${a}" is not a recognized major allergen (Big-9) — a typo hides a real allergen`));
